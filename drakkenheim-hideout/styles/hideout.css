@@ -1,0 +1,2281 @@
+/* ============================================================================
+   Drakkenheim Hideout v2.0 — «Гримуар и Верстак»
+   Obsidian Iron • Hammered Brass • Aged Parchment • Restrained Octarine
+   Strictly scoped to #dh-floating-widget and .drakkenheim-hideout
+   ============================================================================ */
+
+.drakkenheim-hideout,
+#dh-floating-widget {
+  --dh-bg-0: #0d0b09;
+  --dh-bg-1: #15120f;
+  --dh-bg-2: #1d1915;
+  --dh-bg-3: #27211b;
+  --dh-surface: rgba(19, 16, 13, 0.78);
+  --dh-surface-strong: rgba(15, 12, 10, 0.90);
+  --dh-line: rgba(201, 154, 74, 0.24);
+  --dh-line-strong: rgba(226, 182, 102, 0.56);
+  --dh-ink: #ede3cf;
+  --dh-muted: #b0a48f;
+  --dh-brass: #c99a4a;
+  --dh-brass-hi: #f0ca7d;
+  --dh-octarine: #a864ff;
+  --dh-octarine-hi: #d8b4fe;
+  --dh-ok: #52c07c;
+  --dh-warn: #e5a33b;
+  --dh-danger: #de5454;
+  --dh-serif: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+  --dh-sans: var(--font-primary, "Signika", "Segoe UI", system-ui, sans-serif);
+  --dh-radius: 5px;
+}
+
+/* ===== Плавающая кнопка-герб убежища v2.0 ===== */
+#dh-floating-widget {
+  position: fixed;
+  z-index: 65;
+  width: 56px;
+  height: 58px;
+  border-radius: 8px;
+  background: radial-gradient(circle at 30% 20%, #2c2115, #0e0c0a 78%);
+  border: 1.5px solid var(--dh-brass);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(240, 202, 125, 0.28);
+  color: var(--dh-brass-hi);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: grab;
+  user-select: none;
+  transition: transform 0.14s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+#dh-floating-widget:hover {
+  border-color: var(--dh-brass-hi);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.85), 0 0 16px rgba(201, 154, 74, 0.35);
+  transform: translateY(-1px);
+}
+
+#dh-floating-widget:active {
+  cursor: grabbing;
+  transform: scale(0.95);
+}
+
+#dh-floating-widget .dh-widget-icon {
+  width: 30px;
+  height: 30px;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#dh-floating-widget .dh-widget-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 5px;
+  border: none;
+}
+
+#dh-floating-widget .dh-widget-label {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: var(--dh-ink);
+  line-height: 1;
+  pointer-events: none;
+}
+
+#dh-floating-widget .dh-widget-mode-dot {
+  position: absolute;
+  bottom: -4px;
+  right: -4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--dh-ok);
+  border: 2px solid #0d0b09;
+  pointer-events: none;
+}
+
+#dh-floating-widget.is-raid-mode .dh-widget-mode-dot {
+  background: var(--dh-danger);
+}
+
+#dh-floating-widget .dh-widget-rad {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #b91c1c;
+  border: 2px solid #0d0b09;
+  color: #fff;
+  font-size: 10px;
+  align-items: center;
+  justify-content: center;
+  animation: dh-rad-pulse 1.3s ease-in-out infinite;
+  pointer-events: none;
+}
+
+#dh-floating-widget.is-rad-danger {
+  border-color: #ef4444;
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.7);
+}
+
+/* ===== Каркас окна ApplicationV2 ===== */
+.drakkenheim-hideout .window-content {
+  background: var(--dh-bg-0);
+  color: var(--dh-ink);
+  padding: 0;
+  overflow: hidden;
+  font-family: var(--dh-sans);
+  line-height: 1.4;
+}
+
+.drakkenheim-hideout *,
+.drakkenheim-hideout *::before,
+.drakkenheim-hideout *::after {
+  box-sizing: border-box;
+}
+
+/* Сброс глобальных стилей button из Foundry v14 (специфичность 0,2,0 — выше .application button 0,1,1, но ниже классов .dh-* ниже) */
+.drakkenheim-hideout :is(.dh-shell, .dh-vis-shell, .dh-mat-editor, .dh-cfg-wrap) :where(button) {
+  height: auto;
+  min-height: 0;
+  min-width: 0;
+  width: auto;
+  margin: 0;
+  line-height: 1.3;
+  white-space: normal;
+  box-shadow: none;
+  text-shadow: none;
+  font-family: inherit;
+}
+
+.drakkenheim-hideout button:focus-visible,
+.drakkenheim-hideout [role="button"]:focus-visible,
+.drakkenheim-hideout input:focus-visible,
+.drakkenheim-hideout select:focus-visible,
+.drakkenheim-hideout textarea:focus-visible {
+  outline: 2px solid var(--dh-brass-hi);
+  outline-offset: 1px;
+}
+
+.drakkenheim-hideout ::selection {
+  background: rgba(201, 154, 74, 0.35);
+  color: #fff;
+}
+
+.drakkenheim-hideout .dh-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.drakkenheim-hideout .dh-muted {
+  color: var(--dh-muted);
+  font-size: 12px;
+}
+
+.drakkenheim-hideout .dh-text-danger {
+  color: #fca5a5;
+}
+
+.drakkenheim-hideout .dh-shell {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 600px;
+  position: relative;
+  overflow: hidden;
+  background: var(--dh-bg-0);
+}
+
+/* ===== Узкая левая иконочная панель (78px) ===== */
+.drakkenheim-hideout .dh-rail {
+  width: 84px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #120f0c 0%, #0a0807 100%);
+  border-right: 1px solid var(--dh-line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 6px;
+  gap: 6px;
+  z-index: 4;
+  overflow: hidden;
+}
+
+.drakkenheim-hideout .dh-rail-top,
+.drakkenheim-hideout .dh-rail-stations {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.drakkenheim-hideout .dh-rail-stations {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 2px 0;
+  scrollbar-width: none;
+}
+.drakkenheim-hideout .dh-rail-stations::-webkit-scrollbar { display: none; }
+
+.drakkenheim-hideout .dh-rail-sep {
+  width: 44px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--dh-line-strong), transparent);
+  margin: 2px 0;
+  flex-shrink: 0;
+}
+
+.drakkenheim-hideout .dh-rail-btn {
+  position: relative;
+  width: 70px;
+  height: auto;
+  min-height: 56px;
+  padding: 5px 3px 4px;
+  border-radius: var(--dh-radius);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--dh-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.1s ease;
+}
+
+.drakkenheim-hideout .dh-rail-btn:hover {
+  background: rgba(201, 154, 74, 0.1);
+  border-color: rgba(201, 154, 74, 0.28);
+  color: var(--dh-ink);
+}
+
+.drakkenheim-hideout .dh-rail-btn:active {
+  transform: scale(0.96);
+}
+
+.drakkenheim-hideout .dh-rail-btn.is-active {
+  background: linear-gradient(180deg, rgba(201, 154, 74, 0.22), rgba(201, 154, 74, 0.08));
+  border-color: var(--dh-brass);
+  color: #fff6e0;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+.drakkenheim-hideout .dh-rail-btn.is-active::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: var(--st-accent, var(--dh-brass-hi));
+}
+
+.drakkenheim-hideout .dh-rail-btn.tier-0:not(.is-active) {
+  opacity: 0.62;
+}
+
+.drakkenheim-hideout .dh-rail-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(201, 154, 74, 0.28);
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.drakkenheim-hideout .dh-rail-btn.is-active .dh-rail-icon {
+  border-color: var(--dh-brass-hi);
+}
+
+.drakkenheim-hideout .dh-rail-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border: none;
+}
+
+.drakkenheim-hideout .dh-rail-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1px;
+  max-width: 66px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.1;
+}
+
+.drakkenheim-hideout .dh-rail-tier,
+.drakkenheim-hideout .dh-rail-count {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1px 4px;
+  border-radius: 3px;
+  line-height: 1.15;
+  background: #14110e;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--dh-ink);
+}
+
+.drakkenheim-hideout .dh-rail-tier.tier-0 { color: #94a3b8; border-color: rgba(148, 163, 184, 0.3); }
+.drakkenheim-hideout .dh-rail-tier.tier-1 { color: #f0ca7d; border-color: rgba(201, 154, 74, 0.55); background: #22190c; }
+.drakkenheim-hideout .dh-rail-tier.tier-2 { color: #93c5fd; border-color: rgba(91, 164, 207, 0.6); background: #10202e; }
+.drakkenheim-hideout .dh-rail-tier.tier-3 { color: #e9d5ff; border-color: rgba(192, 132, 252, 0.7); background: #26143a; }
+
+.drakkenheim-hideout .dh-rail-ready-dot {
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dh-ok);
+  box-shadow: 0 0 6px var(--dh-ok);
+}
+
+.drakkenheim-hideout .dh-rail-foot {
+  width: 100%;
+  padding-top: 6px;
+  border-top: 1px solid var(--dh-line);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.drakkenheim-hideout .dh-rail-tool {
+  width: 100%;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: var(--dh-radius);
+  border: 1px solid rgba(201, 154, 74, 0.24);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--dh-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.drakkenheim-hideout .dh-rail-tool:hover:not(.is-static) {
+  color: var(--dh-brass-hi);
+  border-color: var(--dh-brass);
+  background: rgba(201, 154, 74, 0.14);
+}
+.drakkenheim-hideout .dh-rail-tool.is-static { cursor: default; }
+.drakkenheim-hideout .dh-rail-tool.is-base { color: #6ee7a8; border-color: rgba(82, 192, 124, 0.45); background: rgba(82, 192, 124, 0.12); }
+.drakkenheim-hideout .dh-rail-tool.is-raid { color: #fca5a5; border-color: rgba(222, 84, 84, 0.5); background: rgba(222, 84, 84, 0.16); }
+.drakkenheim-hideout .dh-rail-tool.is-sound-on { color: var(--dh-brass-hi); }
+
+/* ===== Правая рабочая область + Слой атмосферного задника ===== */
+.drakkenheim-hideout .dh-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.drakkenheim-hideout .dh-stage-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  z-index: -2;
+  transition: background-image 0.35s ease;
+  transform: scale(1.02);
+}
+
+.drakkenheim-hideout .dh-stage-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 72% 20%, rgba(13, 11, 9, calc(var(--dh-bg-dim, 0.46) * 0.42)) 0%, rgba(11, 9, 8, calc(var(--dh-bg-dim, 0.46) + 0.14)) 68%, rgba(9, 8, 7, 0.86) 100%),
+    linear-gradient(180deg, rgba(11, 9, 8, 0.48) 0%, rgba(11, 9, 8, var(--dh-bg-dim, 0.46)) 45%, rgba(10, 8, 7, 0.84) 100%);
+  pointer-events: none;
+}
+
+/* ===== Верхняя полоса телеметрии ===== */
+.drakkenheim-hideout .dh-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 16px;
+  background: rgba(13, 11, 9, 0.88);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--dh-line);
+  z-index: 3;
+}
+
+.drakkenheim-hideout .dh-base-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.drakkenheim-hideout .dh-base-name {
+  margin: 0;
+  border: none;
+  font-family: var(--dh-serif);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--dh-brass-hi);
+  letter-spacing: 0.25px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.drakkenheim-hideout .dh-mode-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 3px;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+.drakkenheim-hideout .dh-mode-badge.is-base {
+  background: rgba(82, 192, 124, 0.16);
+  border: 1px solid rgba(82, 192, 124, 0.45);
+  color: #86efac;
+}
+.drakkenheim-hideout .dh-mode-badge.is-raid {
+  background: rgba(222, 84, 84, 0.2);
+  border: 1px solid rgba(222, 84, 84, 0.55);
+  color: #fecaca;
+}
+
+.drakkenheim-hideout .dh-topbar-metrics {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.drakkenheim-hideout .dh-metric-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--dh-radius);
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(24, 20, 16, 0.9);
+  border: 1px solid var(--dh-line);
+  color: var(--dh-ink);
+  cursor: pointer;
+  transition: border-color 0.15s ease, filter 0.15s ease;
+}
+.drakkenheim-hideout .dh-metric-chip:hover { filter: brightness(1.15); border-color: var(--dh-brass-hi); }
+
+.drakkenheim-hideout .dh-metric-chip.is-gold {
+  background: rgba(201, 154, 74, 0.16);
+  border-color: rgba(201, 154, 74, 0.5);
+  color: var(--dh-brass-hi);
+}
+.drakkenheim-hideout .dh-metric-chip.rad-safe {
+  background: rgba(168, 100, 255, 0.14);
+  border-color: rgba(168, 100, 255, 0.4);
+  color: var(--dh-octarine-hi);
+}
+.drakkenheim-hideout .dh-metric-chip.rad-warn {
+  background: rgba(229, 163, 59, 0.18);
+  border-color: rgba(229, 163, 59, 0.55);
+  color: #fde047;
+}
+.drakkenheim-hideout .dh-metric-chip.rad-danger {
+  background: rgba(222, 84, 84, 0.28);
+  border-color: #ef4444;
+  color: #fee2e2;
+  animation: dh-rad-pulse 1.4s ease-in-out infinite;
+}
+
+.drakkenheim-hideout .sec-0 { color: #fca5a5 !important; border-color: rgba(222, 84, 84, 0.48) !important; background: rgba(222, 84, 84, 0.15) !important; }
+.drakkenheim-hideout .sec-1 { color: #fcd34d !important; border-color: rgba(229, 163, 59, 0.48) !important; background: rgba(229, 163, 59, 0.14) !important; }
+.drakkenheim-hideout .sec-2 { color: #93c5fd !important; border-color: rgba(91, 164, 207, 0.52) !important; background: rgba(91, 164, 207, 0.16) !important; }
+.drakkenheim-hideout .sec-3 { color: #e9d5ff !important; border-color: rgba(192, 132, 252, 0.6) !important; background: rgba(168, 100, 255, 0.2) !important; }
+
+.drakkenheim-hideout .dh-actor-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 7px 2px 9px;
+  border-radius: var(--dh-radius);
+  background: rgba(13, 11, 9, 0.92);
+  border: 1px solid var(--dh-line-strong);
+  color: var(--dh-brass);
+}
+
+.drakkenheim-hideout .dh-actor-select {
+  background: transparent;
+  border: none;
+  color: var(--dh-ink);
+  font-size: 12px;
+  font-weight: 700;
+  max-width: 170px;
+  padding: 2px;
+}
+.drakkenheim-hideout .dh-actor-select option {
+  background: #171411;
+  color: var(--dh-ink);
+}
+
+.drakkenheim-hideout .dh-main-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 18px 26px;
+  position: relative;
+  z-index: 1;
+}
+
+.drakkenheim-hideout .dh-main-scroll::-webkit-scrollbar,
+.drakkenheim-hideout .dh-craft-list::-webkit-scrollbar {
+  width: 7px;
+}
+.drakkenheim-hideout .dh-main-scroll::-webkit-scrollbar-thumb,
+.drakkenheim-hideout .dh-craft-list::-webkit-scrollbar-thumb {
+  background: rgba(201, 154, 74, 0.34);
+  border-radius: 4px;
+}
+.drakkenheim-hideout .dh-main-scroll::-webkit-scrollbar-track,
+.drakkenheim-hideout .dh-craft-list::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.28);
+}
+
+/* ===== Общие элементы управления и панели «Гримуара» ===== */
+.drakkenheim-hideout .dh-ledger-card,
+.drakkenheim-hideout .dh-ledger-panel {
+  position: relative;
+  background: var(--dh-surface);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--dh-line);
+  border-radius: var(--dh-radius);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 240, 200, 0.05);
+}
+
+.drakkenheim-hideout .dh-ledger-card {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.drakkenheim-hideout .dh-ledger-card::before,
+.drakkenheim-hideout .dh-ledger-card::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+}
+.drakkenheim-hideout .dh-ledger-card::before {
+  top: -1px; left: -1px;
+  border-top: 2px solid var(--dh-brass);
+  border-left: 2px solid var(--dh-brass);
+}
+.drakkenheim-hideout .dh-ledger-card::after {
+  bottom: -1px; right: -1px;
+  border-bottom: 2px solid var(--dh-brass);
+  border-right: 2px solid var(--dh-brass);
+}
+
+.drakkenheim-hideout .dh-ledger-panel {
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+
+.drakkenheim-hideout .dh-tier-chip {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 3px;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+.drakkenheim-hideout .dh-tier-chip.tier-0 { background: rgba(148, 163, 184, 0.14); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.3); }
+.drakkenheim-hideout .dh-tier-chip.tier-1 { background: rgba(201, 154, 74, 0.2);  color: #f0ca7d; border: 1px solid rgba(201, 154, 74, 0.52); }
+.drakkenheim-hideout .dh-tier-chip.tier-2 { background: rgba(91, 164, 207, 0.22); color: #93c5fd; border: 1px solid rgba(91, 164, 207, 0.55); }
+.drakkenheim-hideout .dh-tier-chip.tier-3 { background: rgba(168, 100, 255, 0.24); color: #e9d5ff; border: 1px solid rgba(192, 132, 252, 0.65); }
+
+.drakkenheim-hideout .dh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--dh-radius);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: var(--dh-bg-3);
+  color: var(--dh-ink);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.14s ease, transform 0.08s ease, border-color 0.15s ease;
+  white-space: nowrap;
+}
+.drakkenheim-hideout .dh-btn:hover:not(:disabled) { filter: brightness(1.16); }
+.drakkenheim-hideout .dh-btn:active:not(:disabled) { transform: scale(0.97); }
+.drakkenheim-hideout .dh-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+.drakkenheim-hideout .btn-gold        { background: linear-gradient(135deg, #8e621c, #bd8932); border-color: var(--dh-brass-hi); color: #fff; }
+.drakkenheim-hideout .btn-octarine    { background: linear-gradient(135deg, #5b21b6, #7e22ce); border-color: var(--dh-octarine-hi); color: #fff; }
+.drakkenheim-hideout .btn-craft       { background: linear-gradient(135deg, #1f5e42, #297d57); border-color: #6ee7b7; color: #fff; }
+.drakkenheim-hideout .btn-ok          { background: #1e563f; border-color: var(--dh-ok); color: #fff; }
+.drakkenheim-hideout .btn-action      { background: #26201a; border-color: var(--dh-line-strong); color: var(--dh-ink); }
+.drakkenheim-hideout .btn-subtle      { background: rgba(255, 255, 255, 0.05); border-color: rgba(201, 154, 74, 0.22); color: #d8cebc; }
+.drakkenheim-hideout .btn-danger-soft { background: rgba(153, 27, 27, 0.46); border-color: rgba(239, 68, 68, 0.55); color: #fecaca; }
+
+.drakkenheim-hideout .dh-icon-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(201, 154, 74, 0.24);
+  color: var(--dh-muted);
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: var(--dh-radius);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+.drakkenheim-hideout .dh-icon-btn:hover { color: #fff; border-color: var(--dh-brass-hi); background: rgba(201, 154, 74, 0.15); }
+.drakkenheim-hideout .dh-icon-btn.is-del:hover { color: #fca5a5; border-color: #ef4444; background: rgba(239, 68, 68, 0.15); }
+
+.drakkenheim-hideout .dh-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: var(--dh-bg-3);
+  color: var(--dh-ink);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.drakkenheim-hideout .dh-mini-btn:hover:not(:disabled) { filter: brightness(1.16); }
+.drakkenheim-hideout .dh-mini-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.drakkenheim-hideout .dh-mini-btn.btn-ok   { background: #1c4e39; border-color: var(--dh-ok); }
+.drakkenheim-hideout .dh-mini-btn.btn-warn { background: #6b4714; border-color: var(--dh-warn); }
+.drakkenheim-hideout .dh-mini-btn.btn-del  { background: #5a1c22; border-color: var(--dh-danger); }
+
+.drakkenheim-hideout .dh-check-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #cdc2ae;
+  cursor: pointer;
+}
+
+.drakkenheim-hideout .dh-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.drakkenheim-hideout .dh-section-head h2,
+.drakkenheim-hideout .dh-section-head h3 {
+  margin: 0;
+  border: none;
+  font-family: var(--dh-serif);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--dh-brass-hi);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.drakkenheim-hideout .dh-empty-box {
+  padding: 18px;
+  text-align: center;
+  color: var(--dh-muted);
+  border: 1px dashed rgba(201, 154, 74, 0.25);
+  border-radius: var(--dh-radius);
+  font-size: 12.5px;
+  background: rgba(0, 0, 0, 0.22);
+}
+
+/* ===== Дашборд (Обзор базы) ===== */
+.drakkenheim-hideout .dh-rad-alert {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: var(--dh-radius);
+  background: linear-gradient(90deg, rgba(168, 24, 24, 0.45), rgba(107, 33, 168, 0.35));
+  border: 1px solid #ef4444;
+  color: #fee2e2;
+  margin-bottom: 14px;
+  font-size: 12.5px;
+  animation: dh-rad-pulse 1.6s ease-in-out infinite;
+}
+.drakkenheim-hideout .dh-rad-alert i { font-size: 20px; color: #f87171; }
+.drakkenheim-hideout .dh-rad-alert > div { flex: 1; }
+
+.drakkenheim-hideout .dh-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.drakkenheim-hideout .dh-ledger-card.kpi-gold { border-color: rgba(201, 154, 74, 0.46); }
+.drakkenheim-hideout .dh-ledger-card.kpi-delerium.rad-danger { border-color: #ef4444; }
+
+.drakkenheim-hideout .dh-kpi-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--dh-brass-hi);
+}
+
+.drakkenheim-hideout .dh-kpi-big {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--dh-brass-hi);
+}
+
+.drakkenheim-hideout .dh-sec-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 3px;
+  border: 1px solid transparent;
+}
+
+.drakkenheim-hideout .dh-kpi-desc {
+  font-size: 12px;
+  color: #c8beac;
+  line-height: 1.4;
+  flex: 1;
+}
+
+.drakkenheim-hideout .dh-treasury-controls {
+  display: flex;
+  gap: 6px;
+}
+.drakkenheim-hideout .dh-treasury-controls input {
+  width: 82px;
+  background: rgba(9, 8, 7, 0.85);
+  border: 1px solid var(--dh-line-strong);
+  border-radius: var(--dh-radius);
+  color: #fff;
+  padding: 5px 8px;
+  font-size: 12.5px;
+}
+
+.drakkenheim-hideout .dh-rad-numbers {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.36);
+}
+.drakkenheim-hideout .dh-rad-numbers span { color: var(--dh-muted); }
+
+.drakkenheim-hideout .dh-rad-bar {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.drakkenheim-hideout .dh-rad-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+.drakkenheim-hideout .dh-rad-bar-fill.rad-safe   { background: linear-gradient(90deg, #6d28d9, #a864ff); }
+.drakkenheim-hideout .dh-rad-bar-fill.rad-warn   { background: linear-gradient(90deg, #d97706, #fbbf24); }
+.drakkenheim-hideout .dh-rad-bar-fill.rad-danger { background: linear-gradient(90deg, #dc2626, #c084fc); }
+
+/* Визуальные карточки 7 станций на Дашборде (с мини-задником и иконкой) */
+.drakkenheim-hideout .dh-stations-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+  gap: 11px;
+  margin-bottom: 16px;
+}
+
+.drakkenheim-hideout .dh-station-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--dh-radius);
+  border: 1px solid var(--dh-line);
+  background: #14110e;
+  width: 100%;
+  height: auto;
+  min-height: 148px;
+  padding: 0;
+  text-align: left;
+  color: var(--dh-ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.18s ease;
+}
+
+.drakkenheim-hideout .dh-station-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--st-accent, var(--dh-brass-hi));
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
+}
+.drakkenheim-hideout .dh-station-card.tier-0 {
+  border-style: dashed;
+}
+
+.drakkenheim-hideout .dh-sc-backdrop {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.38;
+  transition: transform 0.35s ease, opacity 0.25s ease;
+}
+.drakkenheim-hideout .dh-station-card:hover .dh-sc-backdrop {
+  transform: scale(1.04);
+  opacity: 0.52;
+}
+
+.drakkenheim-hideout .dh-sc-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(16, 13, 10, 0.72) 0%, rgba(14, 11, 9, 0.92) 72%, rgba(12, 10, 8, 0.96) 100%);
+}
+
+.drakkenheim-hideout .dh-sc-inner {
+  position: relative;
+  z-index: 1;
+  padding: 12px 13px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+}
+
+.drakkenheim-hideout .dh-sc-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.drakkenheim-hideout .dh-sc-emblem {
+  width: 42px;
+  height: 42px;
+  border-radius: 6px;
+  background: rgba(12, 10, 8, 0.75);
+  border: 1.5px solid var(--st-accent, var(--dh-brass));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.drakkenheim-hideout .dh-sc-icon-img,
+.drakkenheim-hideout .dh-st-icon-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border: none;
+}
+
+.drakkenheim-hideout .dh-sc-head { flex: 1; min-width: 0; }
+.drakkenheim-hideout .dh-sc-name { font-family: var(--dh-serif); font-size: 14px; font-weight: 700; color: #fff; line-height: 1.2; }
+.drakkenheim-hideout .dh-sc-sub  { font-size: 11px; color: var(--dh-muted); margin-top: 1px; }
+
+.drakkenheim-hideout .dh-sc-tier {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.drakkenheim-hideout .dh-pips { display: flex; gap: 3px; }
+.drakkenheim-hideout .dh-pip {
+  width: 9px;
+  height: 4px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.drakkenheim-hideout .dh-sc-body { flex: 1; }
+.drakkenheim-hideout .dh-sc-tier-name { font-size: 12px; font-weight: 700; color: var(--dh-brass-hi); margin-bottom: 2px; }
+.drakkenheim-hideout .dh-sc-passive   { font-size: 11.5px; color: #cbc1ae; line-height: 1.38; }
+.drakkenheim-hideout .dh-sc-unbuilt   { font-size: 11.5px; color: #9a8f7c; font-style: italic; }
+
+.drakkenheim-hideout .dh-sc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 11px;
+}
+
+.drakkenheim-hideout .dh-sc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-weight: 700;
+}
+.drakkenheim-hideout .dh-sc-badge.is-up    { background: rgba(201, 154, 74, 0.22); color: var(--dh-brass-hi); border: 1px solid rgba(201, 154, 74, 0.45); }
+.drakkenheim-hideout .dh-sc-badge.is-craft { background: rgba(82, 192, 124, 0.18); color: #86efac; border: 1px solid rgba(82, 192, 124, 0.42); }
+.drakkenheim-hideout .dh-sc-enter { color: var(--dh-muted); font-weight: 600; }
+
+.drakkenheim-hideout .dh-log-panel {
+  background: rgba(14, 12, 10, 0.84);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(201, 154, 74, 0.2);
+  border-radius: var(--dh-radius);
+  padding: 11px 14px;
+}
+.drakkenheim-hideout .dh-log-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--dh-brass);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+.drakkenheim-hideout .dh-log-panel ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: #c2b8a5;
+}
+.drakkenheim-hideout .dh-log-panel li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.drakkenheim-hideout .dh-log-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--dh-brass);
+  flex-shrink: 0;
+}
+
+/* ===== Общий Схрон ===== */
+.drakkenheim-hideout .dh-lock-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 13px;
+  border-radius: var(--dh-radius);
+  background: rgba(168, 24, 24, 0.28);
+  border: 1px solid rgba(239, 68, 68, 0.55);
+  color: #fecaca;
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+
+.drakkenheim-hideout .dh-dropzone {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: var(--dh-radius);
+  border: 1.5px dashed rgba(201, 154, 74, 0.45);
+  background: rgba(201, 154, 74, 0.06);
+  margin-bottom: 12px;
+  transition: all 0.18s ease;
+}
+.drakkenheim-hideout .dh-dropzone i { font-size: 22px; color: var(--dh-brass-hi); }
+.drakkenheim-hideout .dh-dropzone.is-dragover {
+  border-color: var(--dh-ok);
+  background: rgba(82, 192, 124, 0.16);
+  box-shadow: 0 0 20px rgba(82, 192, 124, 0.25);
+  transform: scale(1.005);
+}
+.drakkenheim-hideout .dh-dropzone.is-locked { opacity: 0.5; }
+
+.drakkenheim-hideout .dh-stash-items-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 8px;
+}
+
+.drakkenheim-hideout .dh-stash-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: var(--dh-radius);
+  background: rgba(17, 14, 11, 0.9);
+  border: 1px solid var(--dh-line);
+}
+.drakkenheim-hideout .dh-stash-item img {
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
+  object-fit: cover;
+  border: 1px solid var(--dh-line);
+  flex-shrink: 0;
+}
+.drakkenheim-hideout .dh-si-info { flex: 1; min-width: 0; }
+.drakkenheim-hideout .dh-si-name { font-size: 12.5px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drakkenheim-hideout .dh-si-meta { font-size: 11.5px; color: var(--dh-muted); display: flex; gap: 6px; }
+.drakkenheim-hideout .dh-si-actions { display: flex; gap: 4px; flex-shrink: 0; }
+
+.drakkenheim-hideout .dh-mat-toolbar {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.drakkenheim-hideout .dh-search-input {
+  background: rgba(11, 9, 8, 0.92);
+  border: 1px solid var(--dh-line);
+  border-radius: var(--dh-radius);
+  color: #fff;
+  padding: 5px 9px;
+  font-size: 12px;
+  width: 190px;
+}
+.drakkenheim-hideout .dh-search-input.is-compact { width: 155px; }
+
+.drakkenheim-hideout .dh-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.drakkenheim-hideout .dh-pill {
+  padding: 5px 11px;
+  border-radius: var(--dh-radius);
+  border: 1px solid rgba(201, 154, 74, 0.22);
+  background: rgba(255, 255, 255, 0.04);
+  color: #c7bcab;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.14s ease;
+}
+.drakkenheim-hideout .dh-pill:hover { border-color: var(--dh-brass); color: #fff; }
+.drakkenheim-hideout .dh-pill.is-active {
+  background: rgba(201, 154, 74, 0.24);
+  border-color: var(--dh-brass-hi);
+  color: #fff;
+  font-weight: 700;
+}
+
+.drakkenheim-hideout .dh-mat-group { margin-bottom: 13px; }
+.drakkenheim-hideout .dh-mat-group-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--grp-color, var(--dh-brass));
+  margin-bottom: 8px;
+  font-size: 12.5px;
+}
+.drakkenheim-hideout .dh-mat-group-title { color: var(--grp-color, var(--dh-brass-hi)); }
+
+.drakkenheim-hideout .dh-mat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(365px, 1fr));
+  gap: 8px;
+}
+
+.drakkenheim-hideout .dh-mat-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 9px;
+  border-radius: var(--dh-radius);
+  background: rgba(17, 14, 11, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+.drakkenheim-hideout .dh-mat-card.has-stock {
+  border-color: rgba(201, 154, 74, 0.36);
+  background: rgba(26, 21, 16, 0.9);
+}
+
+.drakkenheim-hideout .dh-mat-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.drakkenheim-hideout .dh-mat-icon img.dh-mat-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: none;
+  display: block;
+}
+
+.drakkenheim-hideout .dh-mat-info { flex: 1; min-width: 0; }
+.drakkenheim-hideout .dh-mat-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--dh-ink);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.drakkenheim-hideout .dh-mat-desc {
+  font-size: 11px;
+  color: var(--dh-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.drakkenheim-hideout .dh-mat-link-dot { color: var(--dh-octarine-hi); font-size: 10px; opacity: 0.85; flex-shrink: 0; }
+
+.drakkenheim-hideout .dh-mat-controls {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.drakkenheim-hideout .dh-mat-qty {
+  min-width: 28px;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.drakkenheim-hideout .dh-step-btn {
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  border-radius: 4px;
+  border: 1px solid rgba(201, 154, 74, 0.22);
+  background: var(--dh-bg-3);
+  color: var(--dh-ink);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.drakkenheim-hideout .dh-step-btn:hover:not(:disabled) { border-color: var(--dh-brass-hi); color: #fff; }
+.drakkenheim-hideout .dh-step-btn:disabled { opacity: 0.32; cursor: not-allowed; }
+.drakkenheim-hideout .dh-step-btn.is-plus5 { width: auto; padding: 0 5px; font-size: 10.5px; color: var(--dh-brass-hi); }
+.drakkenheim-hideout .dh-step-btn.is-spawn { color: var(--dh-octarine-hi); }
+.drakkenheim-hideout .dh-step-btn.is-edit  { color: var(--dh-brass-hi); }
+
+/* ===== Экран отдельной станции ===== */
+.drakkenheim-hideout .dh-st-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--dh-radius);
+  border: 1px solid var(--dh-line-strong);
+  margin-bottom: 12px;
+  background: #14110e;
+}
+
+.drakkenheim-hideout .dh-st-hero-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.72;
+}
+
+.drakkenheim-hideout .dh-st-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(95deg, rgba(13, 11, 9, 0.90) 0%, rgba(16, 13, 10, 0.74) 55%, rgba(13, 11, 9, 0.42) 100%);
+}
+
+.drakkenheim-hideout .dh-st-hero-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 14px;
+  padding: 14px 16px;
+}
+
+.drakkenheim-hideout .dh-st-emblem {
+  width: 58px;
+  height: 58px;
+  border-radius: 7px;
+  background: rgba(12, 10, 8, 0.82);
+  border: 2px solid var(--st-accent, var(--dh-brass));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+}
+
+.drakkenheim-hideout .dh-st-info { flex: 1; min-width: 0; }
+.drakkenheim-hideout .dh-st-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.drakkenheim-hideout .dh-st-title-row h2 {
+  margin: 0;
+  border: none;
+  font-family: var(--dh-serif);
+  font-size: 19px;
+  color: #fff;
+}
+
+.drakkenheim-hideout .dh-gm-tier-set {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--dh-muted);
+}
+
+.drakkenheim-hideout .dh-t-btn {
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  border-radius: 4px;
+  border: 1px solid rgba(201, 154, 74, 0.26);
+  background: rgba(17, 14, 11, 0.85);
+  color: #cfc6b5;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.drakkenheim-hideout .dh-t-btn.is-active {
+  background: var(--dh-brass);
+  border-color: var(--dh-brass-hi);
+  color: #120f0b;
+}
+
+.drakkenheim-hideout .dh-st-desc {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  color: #d7cebc;
+  line-height: 1.45;
+  max-width: 75ch;
+}
+
+.drakkenheim-hideout .dh-passives-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: #d6efe0;
+}
+
+/* Блок улучшения станции */
+.drakkenheim-hideout .dh-upgrade-box {
+  background: rgba(24, 19, 13, 0.88);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--dh-line-strong);
+  border-radius: var(--dh-radius);
+  padding: 12px 15px;
+  margin-bottom: 12px;
+}
+.drakkenheim-hideout .dh-upgrade-box.is-ready {
+  border-color: var(--dh-brass-hi);
+  box-shadow: 0 0 20px rgba(201, 154, 74, 0.18);
+}
+.drakkenheim-hideout .dh-upgrade-box.is-maxed {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-color: rgba(192, 132, 252, 0.55);
+  background: rgba(34, 20, 52, 0.82);
+  color: #e9d5ff;
+  font-size: 12.5px;
+}
+.drakkenheim-hideout .dh-upgrade-box.is-maxed i { font-size: 19px; color: var(--dh-brass-hi); }
+
+.drakkenheim-hideout .dh-up-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.drakkenheim-hideout .dh-up-title {
+  font-family: var(--dh-serif);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--dh-brass-hi);
+}
+.drakkenheim-hideout .dh-up-title span { color: #fff; }
+.drakkenheim-hideout .dh-up-passive { font-size: 12px; color: #cfc5b3; margin-top: 2px; }
+
+.drakkenheim-hideout .dh-special-req {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.drakkenheim-hideout .dh-special-req.is-miss { background: rgba(222, 84, 84, 0.16); border: 1px solid rgba(222, 84, 84, 0.45); color: #fecaca; }
+.drakkenheim-hideout .dh-special-req.is-ok   { background: rgba(82, 192, 124, 0.15); border: 1px solid rgba(82, 192, 124, 0.45); color: #bbf7d0; }
+
+/* Ресурсные чипы */
+.drakkenheim-hideout .dh-res-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+
+.drakkenheim-hideout .dh-res-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 11.5px;
+  border: 1px solid transparent;
+}
+.drakkenheim-hideout .dh-res-chip.is-ok   { background: rgba(82, 192, 124, 0.14); border-color: rgba(82, 192, 124, 0.45); color: #a7f3d0; }
+.drakkenheim-hideout .dh-res-chip.is-miss { background: rgba(222, 84, 84, 0.18); border-color: rgba(222, 84, 84, 0.5); color: #fecaca; }
+.drakkenheim-hideout .dh-res-chip.is-edit { background: rgba(168, 100, 255, 0.2); border-color: rgba(192, 132, 252, 0.55); color: #f3e8ff; }
+.drakkenheim-hideout .dh-res-chip.is-edit button { background: none; border: none; color: #fca5a5; cursor: pointer; font-weight: 800; padding: 0 2px; }
+.drakkenheim-hideout .dh-res-chip img.dh-mat-mini-img {
+  width: 14px;
+  height: 14px;
+  object-fit: cover;
+  border-radius: 2px;
+  border: none;
+  flex-shrink: 0;
+}
+
+/* Базовые взаимодействия */
+.drakkenheim-hideout .dh-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+  gap: 8px;
+}
+
+.drakkenheim-hideout .dh-action-card {
+  background: rgba(18, 15, 12, 0.88);
+  border: 1px solid var(--dh-line);
+  border-radius: var(--dh-radius);
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.drakkenheim-hideout .dh-action-card.is-locked { opacity: 0.52; }
+
+.drakkenheim-hideout .dh-ac-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 6px;
+}
+.drakkenheim-hideout .dh-ac-title { font-size: 12.5px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 6px; }
+.drakkenheim-hideout .dh-ac-title i { color: var(--dh-brass); }
+.drakkenheim-hideout .dh-ac-desc  { font-size: 11.5px; color: #bfb5a3; line-height: 1.38; flex: 1; }
+
+.drakkenheim-hideout .dh-lock-tag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: rgba(222, 84, 84, 0.22);
+  border: 1px solid rgba(222, 84, 84, 0.5);
+  color: #fecaca;
+  white-space: nowrap;
+}
+.drakkenheim-hideout .dh-discount-tag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: rgba(168, 100, 255, 0.22);
+  border: 1px solid var(--dh-octarine-hi);
+  color: #e9d5ff;
+  white-space: nowrap;
+}
+
+.drakkenheim-hideout .dh-flashback-row { display: flex; gap: 5px; }
+.drakkenheim-hideout .dh-flashback-row input[type="number"] { width: 68px; }
+.drakkenheim-hideout .dh-flashback-row input {
+  background: rgba(9, 8, 7, 0.9);
+  border: 1px solid var(--dh-line);
+  border-radius: 4px;
+  color: #fff;
+  padding: 4px 6px;
+  font-size: 11.5px;
+  flex: 1;
+}
+
+/* Доски Картографии */
+.drakkenheim-hideout .dh-carto-boards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.drakkenheim-hideout .dh-notes-list { display: flex; flex-direction: column; gap: 7px; }
+.drakkenheim-hideout .dh-note-card {
+  background: rgba(16, 13, 10, 0.88);
+  border: 1px solid var(--dh-line);
+  border-radius: var(--dh-radius);
+  padding: 8px 10px;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.drakkenheim-hideout .dh-note-top { display: flex; align-items: center; gap: 6px; }
+.drakkenheim-hideout .dh-note-top strong { flex: 1; color: #fff; }
+.drakkenheim-hideout .dh-route-badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 3px; }
+.drakkenheim-hideout .dh-route-badge.st-safe    { background: rgba(82, 192, 124, 0.18); color: #86efac; }
+.drakkenheim-hideout .dh-route-badge.st-caution { background: rgba(229, 163, 59, 0.18); color: #fde047; }
+.drakkenheim-hideout .dh-route-badge.st-danger  { background: rgba(222, 84, 84, 0.22); color: #fca5a5; }
+
+.drakkenheim-hideout .dh-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px;
+  border-radius: var(--dh-radius);
+  background: rgba(0, 0, 0, 0.36);
+  border: 1px solid var(--dh-line);
+  margin-bottom: 10px;
+}
+.drakkenheim-hideout .dh-inline-form.stack { flex-direction: column; }
+.drakkenheim-hideout .dh-inline-form input,
+.drakkenheim-hideout .dh-inline-form select {
+  background: #0d0b09;
+  border: 1px solid var(--dh-line);
+  border-radius: 4px;
+  color: #fff;
+  padding: 6px 8px;
+  font-size: 12px;
+  flex: 1;
+}
+
+/* ===== Master-Detail Верстак крафта (v2.0) ===== */
+.drakkenheim-hideout .dh-craft-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--dh-line);
+}
+
+.drakkenheim-hideout .dh-tier-tabs { display: flex; gap: 5px; }
+.drakkenheim-hideout .dh-tier-tab {
+  padding: 6px 12px;
+  border-radius: var(--dh-radius);
+  border: 1px solid rgba(201, 154, 74, 0.24);
+  background: rgba(255, 255, 255, 0.04);
+  color: #c7bcab;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.drakkenheim-hideout .dh-tier-tab:hover { border-color: var(--dh-brass); color: #fff; }
+.drakkenheim-hideout .dh-tier-tab.is-active {
+  background: rgba(201, 154, 74, 0.24);
+  border-color: var(--dh-brass-hi);
+  color: #fff;
+}
+.drakkenheim-hideout .dh-tier-tab.is-locked { opacity: 0.68; }
+.drakkenheim-hideout .dh-tab-cnt {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.42);
+  font-size: 10.5px;
+}
+
+.drakkenheim-hideout .dh-craft-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.drakkenheim-hideout .dh-dest-select {
+  background: rgba(11, 9, 8, 0.92);
+  border: 1px solid var(--dh-line-strong);
+  border-radius: var(--dh-radius);
+  color: var(--dh-ink);
+  padding: 5px 8px;
+  font-size: 12px;
+  max-width: 210px;
+}
+.drakkenheim-hideout .dh-dest-select option { background: #171411; color: var(--dh-ink); }
+
+.drakkenheim-hideout .dh-craft-bench {
+  display: grid;
+  grid-template-columns: minmax(250px, 5fr) minmax(300px, 7fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.drakkenheim-hideout .dh-craft-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 390px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.drakkenheim-hideout .dh-rec-row {
+  width: 100%;
+  height: auto;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: var(--dh-radius);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(17, 14, 11, 0.82);
+  color: var(--dh-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+.drakkenheim-hideout .dh-rec-row:hover {
+  background: rgba(34, 28, 21, 0.92);
+  border-color: rgba(201, 154, 74, 0.42);
+}
+.drakkenheim-hideout .dh-rec-row.is-selected {
+  background: linear-gradient(90deg, rgba(201, 154, 74, 0.22), rgba(24, 19, 14, 0.95));
+  border-color: var(--dh-brass-hi);
+  color: #fff;
+}
+.drakkenheim-hideout .dh-rec-row.is-tier-locked { opacity: 0.64; }
+.drakkenheim-hideout .dh-rec-row.is-sealed {
+  border-style: dashed;
+  border-color: rgba(168, 100, 255, 0.4);
+}
+
+.drakkenheim-hideout .dh-rec-row-img,
+.drakkenheim-hideout .dh-rec-row-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  object-fit: cover;
+  border: 1px solid var(--dh-line);
+  background: #0d0b09;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--dh-octarine-hi);
+}
+
+.drakkenheim-hideout .dh-rec-row-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.drakkenheim-hideout .dh-rec-row-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.drakkenheim-hideout .dh-rec-row-meta {
+  font-size: 11px;
+  color: var(--dh-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.drakkenheim-hideout .dh-qty-mini {
+  color: #86efac;
+  font-size: 11px;
+  margin-left: 3px;
+}
+
+.drakkenheim-hideout .dh-rec-status {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  flex-shrink: 0;
+}
+.drakkenheim-hideout .dh-rec-status.is-ok   { background: rgba(82, 192, 124, 0.18); color: #86efac; }
+.drakkenheim-hideout .dh-rec-status.is-miss { background: rgba(222, 84, 84, 0.18); color: #fca5a5; }
+.drakkenheim-hideout .dh-rec-status.is-lock { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+.drakkenheim-hideout .dh-rec-status.is-bp   { background: rgba(168, 100, 255, 0.22); color: #e9d5ff; }
+
+/* Правая панель-инспектор рецепта */
+.drakkenheim-hideout .dh-inspector-card,
+.drakkenheim-hideout .dh-inspector-sealed {
+  background: rgba(16, 13, 10, 0.92);
+  border: 1px solid var(--dh-line-strong);
+  border-radius: var(--dh-radius);
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 250px;
+}
+
+.drakkenheim-hideout .dh-inspector-sealed {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border-style: dashed;
+  border-color: rgba(168, 100, 255, 0.5);
+}
+.drakkenheim-hideout .dh-sealed-crest {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(168, 100, 255, 0.16);
+  border: 1px solid rgba(192, 132, 252, 0.5);
+  color: var(--dh-octarine-hi);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+
+.drakkenheim-hideout .dh-ins-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+.drakkenheim-hideout .dh-ins-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 5px;
+  object-fit: cover;
+  border: 1px solid var(--dh-brass);
+  background: #0d0b09;
+  flex-shrink: 0;
+}
+.drakkenheim-hideout .dh-ins-titles { flex: 1; min-width: 0; }
+.drakkenheim-hideout .dh-ins-name {
+  font-family: var(--dh-serif);
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.drakkenheim-hideout .dh-rc-meta { font-size: 11.5px; color: var(--dh-muted); margin-top: 3px; }
+.drakkenheim-hideout .dh-rc-gm-tools { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+
+.drakkenheim-hideout .dh-qty-tag    { font-family: var(--dh-sans); font-size: 11px; padding: 1px 6px; border-radius: 3px; background: rgba(82, 192, 124, 0.2); color: #86efac; }
+.drakkenheim-hideout .dh-custom-tag { font-family: var(--dh-sans); font-size: 10px; padding: 1px 6px; border-radius: 3px; background: rgba(168, 100, 255, 0.25); color: #e9d5ff; }
+.drakkenheim-hideout .dh-link-tag   { font-family: var(--dh-sans); font-size: 10px; padding: 1px 6px; border-radius: 3px; background: rgba(91, 164, 207, 0.2); color: #93c5fd; }
+
+.drakkenheim-hideout .dh-ins-effect {
+  font-size: 13px;
+  color: #e4dac7;
+  line-height: 1.5;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.drakkenheim-hideout .dh-ins-cost-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.drakkenheim-hideout .dh-ins-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--dh-brass);
+}
+
+.drakkenheim-hideout .dh-ins-foot {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--dh-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.drakkenheim-hideout .dh-ins-dest {
+  font-size: 12px;
+  color: #cfc5b3;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.drakkenheim-hideout .dh-ins-hint {
+  font-size: 11px;
+  color: #fca5a5;
+}
+
+.drakkenheim-hideout .dh-craft-cta {
+  position: relative;
+  overflow: hidden;
+  padding: 9px 18px;
+  font-size: 13px;
+}
+.drakkenheim-hideout .dh-craft-cta-label {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.drakkenheim-hideout .dh-craft-progress {
+  position: absolute;
+  inset: 0;
+  width: 0%;
+  background: rgba(255, 255, 255, 0.28);
+  pointer-events: none;
+}
+.drakkenheim-hideout .dh-craft-cta.is-crafting .dh-craft-progress {
+  animation: dh-craft-sweep 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+/* ===== Модальный конструктор рецептов ===== */
+.drakkenheim-hideout .dh-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(7, 6, 5, 0.8);
+  backdrop-filter: blur(4px);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.drakkenheim-hideout .dh-modal {
+  width: 100%;
+  max-width: 580px;
+  max-height: 92%;
+  display: flex;
+  flex-direction: column;
+  background: #171411;
+  border: 1.5px solid var(--dh-brass);
+  border-radius: 7px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.88);
+  overflow: hidden;
+}
+
+.drakkenheim-hideout .dh-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--dh-line);
+  background: rgba(201, 154, 74, 0.12);
+}
+.drakkenheim-hideout .dh-modal-head h3 {
+  margin: 0;
+  border: none;
+  font-family: var(--dh-serif);
+  font-size: 15px;
+  color: var(--dh-brass-hi);
+}
+
+.drakkenheim-hideout .dh-modal-body {
+  padding: 12px 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.drakkenheim-hideout .dh-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.drakkenheim-hideout .dh-form-grid .span-2 { grid-column: span 2; }
+.drakkenheim-hideout .dh-form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11.5px;
+  color: #c8beac;
+}
+.drakkenheim-hideout .dh-form-grid input,
+.drakkenheim-hideout .dh-form-grid select,
+.drakkenheim-hideout .dh-form-grid textarea {
+  background: #0d0b09;
+  border: 1px solid var(--dh-line);
+  border-radius: 4px;
+  color: #fff;
+  padding: 6px 8px;
+  font-size: 12px;
+  font-family: inherit;
+}
+
+.drakkenheim-hideout .dh-ed-checks { display: flex; flex-wrap: wrap; gap: 12px; }
+.drakkenheim-hideout .dh-ed-mats { display: flex; flex-direction: column; gap: 7px; padding-top: 6px; border-top: 1px solid var(--dh-line); }
+.drakkenheim-hideout .dh-ed-label { font-size: 12px; font-weight: 700; color: var(--dh-brass-hi); }
+.drakkenheim-hideout .dh-ed-mat-picker { display: flex; gap: 6px; }
+.drakkenheim-hideout .dh-ed-mat-picker select { flex: 1; background: #0d0b09; border: 1px solid var(--dh-line); border-radius: 4px; color: #fff; padding: 5px 8px; font-size: 12px; }
+.drakkenheim-hideout .dh-ed-mat-picker input  { width: 66px; background: #0d0b09; border: 1px solid var(--dh-line); border-radius: 4px; color: #fff; padding: 5px 7px; font-size: 12px; }
+
+.drakkenheim-hideout .dh-modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--dh-line);
+  background: rgba(0, 0, 0, 0.3);
+}
+
+/* ===== Окно настройки оформления (задники + иконки станций через FilePicker) ===== */
+.drakkenheim-hideout.dh-visual-app .window-content {
+  padding: 0;
+  background: var(--dh-bg-1);
+}
+
+.drakkenheim-hideout .dh-vis-shell {
+  display: flex;
+  height: 100%;
+  min-height: 520px;
+}
+
+.drakkenheim-hideout .dh-vis-tabs {
+  width: 172px;
+  flex-shrink: 0;
+  background: #0d0b09;
+  border-right: 1px solid var(--dh-line);
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+}
+
+.drakkenheim-hideout .dh-vtab {
+  width: 100%;
+  height: auto;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--dh-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.drakkenheim-hideout .dh-vtab:hover { background: rgba(201, 154, 74, 0.1); color: #fff; }
+.drakkenheim-hideout .dh-vtab.is-active {
+  background: rgba(201, 154, 74, 0.22);
+  border-color: var(--dh-brass);
+  color: #fff;
+}
+.drakkenheim-hideout .dh-vtab-ic {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.drakkenheim-hideout .dh-vtab-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: none;
+}
+
+.drakkenheim-hideout .dh-vis-body {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  overflow-y: auto;
+}
+
+.drakkenheim-hideout .dh-vis-section {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.drakkenheim-hideout .dh-vis-st-title {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.drakkenheim-hideout .dh-vis-st-title h3 {
+  margin: 0;
+  border: none;
+  font-family: var(--dh-serif);
+  font-size: 16px;
+  color: var(--dh-brass-hi);
+}
+
+.drakkenheim-hideout .dh-vis-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.drakkenheim-hideout .dh-vis-preview-bg {
+  position: relative;
+  height: 112px;
+  border-radius: var(--dh-radius);
+  border: 1px solid var(--dh-line-strong);
+  background-color: #0d0b09;
+  background-size: cover;
+  background-position: center;
+  overflow: hidden;
+}
+
+.drakkenheim-hideout .dh-vis-tag {
+  position: absolute;
+  bottom: 6px;
+  right: 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: rgba(13, 11, 9, 0.86);
+  border: 1px solid var(--dh-line);
+  color: var(--dh-brass-hi);
+}
+
+.drakkenheim-hideout .dh-vis-range-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ===== Окно Экспорта / Импорта JSON ===== */
+.drakkenheim-hideout.dh-config-app .window-content { padding: 14px; }
+.drakkenheim-hideout .dh-cfg-wrap { display: flex; flex-direction: column; gap: 10px; }
+.drakkenheim-hideout .dh-cfg-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.drakkenheim-hideout .dh-file-label { cursor: pointer; }
+.drakkenheim-hideout .dh-cfg-textarea {
+  width: 100%;
+  background: #0b0908;
+  border: 1px solid var(--dh-line);
+  border-radius: 5px;
+  color: #ded4c1;
+  font-family: "Consolas", "Fira Code", monospace;
+  font-size: 11.5px;
+  padding: 9px;
+  resize: vertical;
+}
+.drakkenheim-hideout .dh-cfg-foot { display: flex; justify-content: space-between; gap: 8px; }
+
+/* ===== Карточка материала ===== */
+.drakkenheim-hideout.dh-mat-editor-app .window-content { padding: 0; background: var(--dh-bg-1); }
+.drakkenheim-hideout .dh-mat-editor { display: flex; flex-direction: column; gap: 12px; padding: 14px; color: var(--dh-ink); }
+.drakkenheim-hideout .dh-me-label { display: block; font-size: 11.5px; color: #c8beac; margin-bottom: 3px; }
+.drakkenheim-hideout .dh-me-icon-row,
+.drakkenheim-hideout .dh-me-uuid-row { display: flex; align-items: center; gap: 7px; }
+.drakkenheim-hideout .dh-me-icon-row input,
+.drakkenheim-hideout .dh-me-uuid-row input {
+  flex: 1;
+  min-width: 0;
+  background: #0d0b09;
+  border: 1px solid var(--dh-line);
+  border-radius: 4px;
+  color: #fff;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+
+.drakkenheim-hideout .dh-me-preview {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  border: 1px solid var(--dh-line-strong);
+  background: #0d0b09;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: var(--dh-brass-hi);
+  overflow: hidden;
+}
+.drakkenheim-hideout .dh-me-preview img.dh-mat-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: none;
+}
+
+.drakkenheim-hideout .dh-me-uuid-row input.is-dragover {
+  border-color: var(--dh-octarine-hi) !important;
+  box-shadow: 0 0 0 2px rgba(168, 100, 255, 0.35);
+}
+
+.drakkenheim-hideout .dh-me-sync-check {
+  margin-top: 4px;
+  padding: 8px 10px;
+  border-radius: 5px;
+  background: rgba(168, 100, 255, 0.12);
+  border: 1px solid rgba(168, 100, 255, 0.32);
+  flex-direction: row !important;
+  align-items: center !important;
+}
+
+.drakkenheim-hideout .dh-me-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--dh-line);
+}
+.drakkenheim-hideout .dh-me-foot-left,
+.drakkenheim-hideout .dh-me-foot-right { display: flex; align-items: center; gap: 8px; }
+
+.dh-prompt-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 0;
+}
+.dh-prompt-field input {
+  width: 100%;
+  padding: 6px 8px;
+}
+
+/* ===== Слой FX: тосты, искры, вспышки и микроанимации ===== */
+.drakkenheim-hideout .dh-fx-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 30;
+}
+
+.drakkenheim-hideout .dh-toast {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 15px;
+  border-radius: 5px;
+  background: rgba(15, 12, 9, 0.95);
+  border: 1px solid var(--toast-accent, var(--dh-brass-hi));
+  color: #fff6e0;
+  font-size: 12.5px;
+  font-weight: 700;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72);
+  animation: dh-toast-rise 2.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  white-space: nowrap;
+  max-width: 90%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.drakkenheim-hideout .dh-toast i { color: var(--toast-accent, var(--dh-brass-hi)); }
+
+.drakkenheim-hideout .dh-fx-ring {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--dh-brass-hi);
+  animation: dh-pulse-ring 0.54s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.drakkenheim-hideout .dh-fx-spark {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  animation: dh-spark-pop 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.drakkenheim-hideout .dh-anim-view {
+  animation: dh-view-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.drakkenheim-hideout .dh-flash-up {
+  animation: dh-num-up 0.45s ease-out;
+}
+.drakkenheim-hideout .dh-flash-down {
+  animation: dh-num-down 0.45s ease-out;
+}
+
+.drakkenheim-hideout .dh-tier-upgraded {
+  animation: dh-tier-burst 0.8s ease-out;
+}
+
+@keyframes dh-view-in {
+  from { opacity: 0; transform: translateY(5px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes dh-craft-sweep {
+  from { width: 0%; }
+  to   { width: 100%; }
+}
+
+@keyframes dh-pulse-ring {
+  from { transform: scale(0.8); opacity: 0.92; }
+  to   { transform: scale(1.75); opacity: 0; }
+}
+
+@keyframes dh-spark-pop {
+  from { transform: translate(0, 0) scale(1); opacity: 1; }
+  to   { transform: translate(var(--tx), var(--ty)) scale(0.2); opacity: 0; }
+}
+
+@keyframes dh-toast-rise {
+  0%   { opacity: 0; transform: translate(-50%, 10px) scale(0.96); }
+  14%  { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  82%  { opacity: 1; transform: translate(-50%, -2px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -10px) scale(0.98); }
+}
+
+@keyframes dh-num-up {
+  0%   { color: #6ee7b7; transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+
+@keyframes dh-num-down {
+  0%   { color: #fbbf24; transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+
+@keyframes dh-tier-burst {
+  0%   { box-shadow: 0 0 0 0 rgba(240, 202, 125, 0.85); }
+  55%  { box-shadow: 0 0 28px 6px rgba(240, 202, 125, 0.42); }
+  100% { box-shadow: 0 0 0 0 rgba(240, 202, 125, 0); }
+}
+
+@keyframes dh-rad-pulse {
+  0%, 100% { box-shadow: 0 0 6px rgba(239, 68, 68, 0.55); }
+  50%      { box-shadow: 0 0 18px rgba(192, 132, 252, 0.85); }
+}
+
+/* ===== Адаптивность при уменьшении ширины окна ===== */
+@media (max-width: 860px) {
+  .drakkenheim-hideout .dh-kpi-grid { grid-template-columns: 1fr; }
+  .drakkenheim-hideout .dh-craft-bench { grid-template-columns: 1fr; }
+  .drakkenheim-hideout .dh-carto-boards { grid-template-columns: 1fr; }
+}
+
+/* ===== Уважение системной настройки reduced motion ===== */
+@media (prefers-reduced-motion: reduce) {
+  .drakkenheim-hideout .dh-anim-view,
+  .drakkenheim-hideout .dh-fx-ring,
+  .drakkenheim-hideout .dh-fx-spark,
+  .drakkenheim-hideout .dh-tier-upgraded,
+  .drakkenheim-hideout .dh-rad-alert,
+  .drakkenheim-hideout .dh-metric-chip.rad-danger,
+  #dh-floating-widget .dh-widget-rad {
+    animation: none !important;
+    transition: none !important;
+  }
+}
