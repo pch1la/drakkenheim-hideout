@@ -2,7 +2,7 @@
   "id": "drakkenheim-hideout",
   "title": "Drakkenheim Hideout — Убежище партии",
   "description": "Личная база-убежище партии в сеттинге Dungeons of Drakkenheim (Foundry v14 / dnd5e 6.1+): оформление «Гримуар и Верстак» с атмосферными задниками и кастомными иконками станций (FilePicker), общий схрон (17 материалов + drag-and-drop), 7 станций с тирами 0–3, 69 рецептов крафта в Master-Detail верстаке, GM-конструкторы, процедурный звук, микроанимации и синхронизация через сокеты.",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "compatibility": {
     "minimum": "14",
     "verified": "14.371"
